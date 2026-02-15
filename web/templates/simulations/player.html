@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}{{ simulation.get_title(language) }} - Visiki{% endblock %}
+
+{% block content %}
+<div x-data="simulationApp()" x-init="init()">
+    <!-- Simulation Header -->
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold mb-2">{{ simulation.get_title(language) }}</h1>
+        <p class="text-gray-400 text-lg">{{ simulation.get_description(language) }}</p>
+    </div>
+
+    <!-- Parameter Controls -->
+    <div class="bg-gray-800 rounded-lg p-6 mb-6 border border-gray-700">
+        <h3 class="text-xl font-bold mb-4">
+            {% if language == 'kam' %}Parameters{% elif language == 'sw' %}Vigezo{% else %}Parameters{% endif %}
+        </h3>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- Wavelength -->
+            <div>
+                <label class="block text-sm font-semibold mb-2">
+                    {% if language == 'kam' %}Ũtali wa Mawingu{% elif language == 'sw' %}Urefu wa Mawimbi{% else %}Wavelength{% endif %}
+                    (λ): <span x-text="params.wavelength + ' m'"></span>
+                </label>
+                <input type="range" x-model="params.wavelength" min="0.1" max="2.0" step="0.1"
+                       class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <!-- Slit Separation -->
+            <div>
+                <label class="block text-sm font-semibold mb-2">
+                    {% if language == 'kam' %}Mbaa ya Ndoto{% elif language == 'sw' %}Umbali wa Mianya{% else %}Slit Separation{% endif %}:
+                    <span x-text="params.slit_separation + ' m'"></span>
+                </label>
+                <input type="range" x-model="params.slit_separation" min="0.1" max="1.0" step="0.1"
+                       class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <!-- Resolution -->
+            <div>
+                <label class="block text-sm font-semibold mb-2">
+                    {% if language == 'kam' %}Ũkuu wa Grid{% elif language == 'sw' %}Azimio la Gridi{% else %}Grid Resolution{% endif %}:
+                    <span x-text="params.resolution"></span>
+                </label>
+                <select x-model="params.resolution" class="w-full bg-gray-700 rounded-lg px-4 py-2">
+                    <option value="100">Low (100×100)</option>
+                    <option value="250">Medium (250×250)</option>
+                    <option value="500">High (500×500)</option>
+                </select>
+            </div>
+
+            <!-- Frames -->
+            <div>
+                <label class="block text-sm font-semibold mb-2">
+                    {% if language == 'kam' %}Mbamba{% elif language == 'sw' %}Fremu{% else %}Frames{% endif %}:
+                    <span x-text="params.num_frames"></span>
+                </label>
+                <select x-model="params.num_frames" class="w-full bg-gray-700 rounded-lg px-4 py-2">
+                    <option value="30">30 frames</option>
+                    <option value="60">60 frames</option>
+                    <option value="120">120 frames</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-4 p-3 bg-gray-700 rounded text-sm text-gray-300">
+            <strong>💡 Tip:</strong> Larger wavelengths and separations create broader interference patterns.
+            Higher resolution (500×500) gives sharper visuals but takes longer to compute (~20-30s).
+        </div>
+
+        <div class="mt-6 flex items-center space-x-4">
+            <button @click="computeSimulation()" :disabled="isComputing"
+                    class="px-8 py-3 bg-cyan-600 hover:bg-cyan-500 disabled:bg-gray-600 rounded-lg font-semibold transition-colors">
+                <span x-show="!isComputing">
+                    {% if language == 'kam' %}Thimia{% elif language == 'sw' %}Hesabu{% else %}Compute{% endif %}
+                </span>
+                <span x-show="isComputing">
+                    {% if language == 'kam' %}Kũthimia...{% elif language == 'sw' %}Inahesabu...{% else %}Computing...{% endif %}
+                </span>
+            </button>
+
+            <div x-show="computeStatus" class="flex items-center space-x-2" :class="computeStatus.includes('Error') || computeStatus.includes('Failed') ? 'text-red-400' : computeStatus.includes('Complete') ? 'text-green-400' : 'text-gray-400'">
+                <svg x-show="isComputing" class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span x-text="computeStatus" class="font-semibold"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visualization Grid (2x2) -->
+    <div x-show="frames.length > 0" class="grid md:grid-cols-2 gap-4 mb-6">
+        <!-- 3D Wavefront -->
+        <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+            <div id="plot-wavefront-3d" style="height: 500px;"></div>
+        </div>
+
+        <!-- 2D Heatmap -->
+        <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+            <div id="plot-heatmap-2d" style="height: 500px;"></div>
+        </div>
+
+        <!-- Photon Scatter -->
+        <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+            <div id="plot-photon-scatter" style="height: 500px;"></div>
+        </div>
+
+        <!-- Info Panel -->
+        <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+            <div id="info-panel" x-html="currentFrame ? currentFrame.plots.info_panel : ''"></div>
+        </div>
+    </div>
+
+    <!-- Animation Controls -->
+    <div x-show="frames.length > 0" class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+        <div class="flex items-center space-x-4 mb-4">
+            <button @click="play()" :disabled="isPlaying" class="px-6 py-2 bg-green-600 hover:bg-green-500 disabled:bg-gray-600 rounded-lg font-semibold">
+                ▶ {% if language == 'kam' %}Tumĩkĩa{% elif language == 'sw' %}Cheza{% else %}Play{% endif %}
+            </button>
+            <button @click="pause()" :disabled="!isPlaying" class="px-6 py-2 bg-yellow-600 hover:bg-yellow-500 disabled:bg-gray-600 rounded-lg font-semibold">
+                ⏸ {% if language == 'kam' %}Ima{% elif language == 'sw' %}Simamisha{% else %}Pause{% endif %}
+            </button>
+            <button @click="reset()" class="px-6 py-2 bg-red-600 hover:bg-red-500 rounded-lg font-semibold">
+                ⏮ {% if language == 'kam' %}Kĩambĩĩria{% elif language == 'sw' %}Rudisha{% else %}Reset{% endif %}
+            </button>
+
+            <div class="flex-1 text-center text-gray-400">
+                {% if language == 'kam' %}Mbamba{% elif language == 'sw' %}Fremu{% else %}Frame{% endif %}:
+                <span x-text="currentFrameNum + 1"></span> / <span x-text="frames.length"></span>
+            </div>
+        </div>
+
+        <!-- Progress Slider -->
+        <div>
+            <input type="range" x-model="currentFrameNum" @input="seekFrame($event.target.value)" :max="frames.length - 1"
+                   class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/components/SimulationPlayer.js') }}"></script>
+<script>
+function simulationApp() {
+    return {
+        simulationSlug: '{{ simulation.slug }}',
+        language: '{{ language }}',
+        params: {
+            wavelength: 0.5,
+            slit_separation: 0.4,
+            num_frames: 60,
+            resolution: 250
+        },
+        frames: [],
+        currentFrameNum: 0,
+        currentFrame: null,
+        isComputing: false,
+        isPlaying: false,
+        computeStatus: '',
+        playInterval: null,
+
+        init() {
+            // Auto-compute on load
+            this.computeSimulation();
+        },
+
+        async computeSimulation() {
+            this.isComputing = true;
+            this.computeStatus = 'Initializing...';
+
+            try {
+                this.computeStatus = 'Computing quantum interference...';
+
+                // Convert params to proper types
+                const params = {
+                    wavelength: parseFloat(this.params.wavelength),
+                    slit_separation: parseFloat(this.params.slit_separation),
+                    num_frames: parseInt(this.params.num_frames),
+                    resolution: parseInt(this.params.resolution)
+                };
+
+                const response = await fetch(`/api/v1/simulations/${this.simulationSlug}/compute`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        params: params,
+                        language: this.language
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    this.computeStatus = `Error ${response.status}: ${data.message || data.error || 'Unknown error'}`;
+                    console.error('API Error:', data);
+                    return;
+                }
+
+                if (data.frames && data.frames.length > 0) {
+                    this.computeStatus = 'Rendering visualizations...';
+                    this.frames = data.frames;
+                    this.currentFrameNum = 0;
+                    await this.$nextTick();
+                    this.renderFrame(0);
+                    this.computeStatus = `✓ Complete! ${data.frames.length} frames generated`;
+
+                    // Clear success message after 3 seconds
+                    setTimeout(() => {
+                        if (this.computeStatus.includes('Complete')) {
+                            this.computeStatus = '';
+                        }
+                    }, 3000);
+                } else {
+                    this.computeStatus = 'Failed: No frames generated';
+                }
+            } catch (error) {
+                console.error('Computation error:', error);
+                this.computeStatus = 'Network error: ' + error.message;
+            } finally {
+                setTimeout(() => {
+                    this.isComputing = false;
+                }, 500);
+            }
+        },
+
+        renderFrame(frameNum) {
+            if (frameNum < 0 || frameNum >= this.frames.length) return;
+
+            const frame = this.frames[frameNum];
+            this.currentFrame = frame;
+            this.currentFrameNum = frameNum;
+
+            // Render Plotly plots
+            Plotly.newPlot('plot-wavefront-3d', JSON.parse(frame.plots.wavefront_3d).data, JSON.parse(frame.plots.wavefront_3d).layout, {responsive: true});
+            Plotly.newPlot('plot-heatmap-2d', JSON.parse(frame.plots.heatmap_2d).data, JSON.parse(frame.plots.heatmap_2d).layout, {responsive: true});
+            Plotly.newPlot('plot-photon-scatter', JSON.parse(frame.plots.photon_scatter).data, JSON.parse(frame.plots.photon_scatter).layout, {responsive: true});
+        },
+
+        play() {
+            this.isPlaying = true;
+            this.playInterval = setInterval(() => {
+                this.currentFrameNum = (this.currentFrameNum + 1) % this.frames.length;
+                this.renderFrame(this.currentFrameNum);
+            }, 1000 / 24); // 24 fps
+        },
+
+        pause() {
+            this.isPlaying = false;
+            if (this.playInterval) {
+                clearInterval(this.playInterval);
+                this.playInterval = null;
+            }
+        },
+
+        reset() {
+            this.pause();
+            this.currentFrameNum = 0;
+            this.renderFrame(0);
+        },
+
+        seekFrame(frameNum) {
+            this.pause();
+            this.renderFrame(parseInt(frameNum));
+        }
+    };
+}
+</script>
+{% endblock %}

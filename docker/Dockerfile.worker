@@ -1,0 +1,28 @@
+FROM python:3.13-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Copy requirements
+COPY web/requirements.txt /app/web/requirements.txt
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r /app/web/requirements.txt
+
+# Copy application code
+COPY web /app/web
+COPY quantum_mechanics /app/quantum_mechanics
+COPY relativity /app/relativity
+
+# Set Python path
+ENV PYTHONPATH=/app:/app/web
+
+# Default command (override in docker-compose)
+CMD ["celery", "-A", "workers.simulation_worker", "worker", "--loglevel=info"]

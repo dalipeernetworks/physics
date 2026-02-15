@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: visiki_dev
+      POSTGRES_USER: visiki
+      POSTGRES_PASSWORD: visiki_dev_password
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U visiki"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: visiki
+      RABBITMQ_DEFAULT_PASS: visiki_dev_password
+    ports:
+      - "5674:5672"
+      - "15674:15672"  # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.web
+    command: python -m flask run --host=0.0.0.0 --port=5000 --debug
+    volumes:
+      - ../web:/app/web
+      - ../quantum_mechanics:/app/quantum_mechanics
+      - ../relativity:/app/relativity
+    ports:
+      - "5001:5000"
+    environment:
+      FLASK_ENV: development
+      DATABASE_URL: postgresql://visiki:visiki_dev_password@postgres/visiki_dev
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: amqp://visiki:visiki_dev_password@rabbitmq:5672/
+      SECRET_KEY: dev-secret-key-change-in-production
+      JWT_SECRET_KEY: dev-jwt-secret-key-change-in-production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    working_dir: /app/web
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.worker
+    command: celery -A workers.simulation_worker worker --loglevel=info
+    volumes:
+      - ../web:/app/web
+      - ../quantum_mechanics:/app/quantum_mechanics
+      - ../relativity:/app/relativity
+    environment:
+      DATABASE_URL: postgresql://visiki:visiki_dev_password@postgres/visiki_dev
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: amqp://visiki:visiki_dev_password@rabbitmq:5672/
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+    working_dir: /app/web
+
+volumes:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:

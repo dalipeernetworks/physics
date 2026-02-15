@@ -1,0 +1,45 @@
+# Visiki Physics Web Platform - Python Dependencies
+
+# Core Flask
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# Database
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.5
+psycopg2-binary==2.9.11
+redis==4.6.0
+
+# Authentication
+Flask-Login==0.6.3
+Flask-Bcrypt==1.0.1
+PyJWT==2.8.0
+
+# Internationalization
+Flask-Babel==4.0.0
+
+# Real-time
+Flask-SocketIO==5.3.5
+python-socketio==5.10.0
+
+# Background tasks
+celery[redis]
+
+# API utilities
+Flask-Limiter==3.5.0
+marshmallow==3.20.1
+
+# Physics (reuse existing)
+numpy>=1.24.0
+scipy>=1.10.0
+matplotlib>=3.7.0
+
+# Visualization
+plotly==5.18.0
+kaleido==0.2.1
+
+# Production server
+gunicorn==21.2.0
+
+# Development
+python-dotenv==1.0.0
