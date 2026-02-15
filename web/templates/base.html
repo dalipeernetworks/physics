@@ -56,6 +56,9 @@
                             </a>
                         {% endif %}
                         <span class="text-gray-400">{{ current_user.username }}</span>
+                        <button onclick="handleLogout()" class="text-gray-300 hover:text-white">
+                            {% if language == 'kam' %}Uma{% elif language == 'sw' %}Toka{% else %}Logout{% endif %}
+                        </button>
                     {% else %}
                         <a href="/login" class="text-gray-300 hover:text-white">
                             {% if language == 'kam' %}Ĩngia{% elif language == 'sw' %}Ingia{% else %}Login{% endif %}
@@ -109,6 +112,25 @@
 
     <!-- Custom Scripts -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Logout handler
+        async function handleLogout() {
+            try {
+                await fetch('/api/v1/auth/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('visiki_token')}`
+                    }
+                });
+            } catch (err) {
+                console.error('Logout error:', err);
+            } finally {
+                // Clear token and redirect
+                localStorage.removeItem('visiki_token');
+                window.location.href = '/';
+            }
+        }
+    </script>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

@@ -11,7 +11,7 @@ class Contribution(db.Model):
 
     __tablename__ = 'contributions'
 
-    id = db.Column(db.Uuid(as_uuid=True), primary_key=True, default=uuid4())
+    id = db.Column(db.Uuid(as_uuid=True), primary_key=True, default=uuid4)
     content_id = db.Column(db.Uuid(as_uuid=True), db.ForeignKey('content.id'), nullable=False)
     contributor_id = db.Column(db.Uuid(as_uuid=True), db.ForeignKey('users.id'), nullable=False)
     contribution_type = db.Column(db.Enum('explanation', 'code_example', 'translation', name='contribution_types'), nullable=False)
@@ -109,7 +109,7 @@ class Vote(db.Model):
 
     __tablename__ = 'votes'
 
-    id = db.Column(db.Uuid(as_uuid=True), primary_key=True, default=uuid4())
+    id = db.Column(db.Uuid(as_uuid=True), primary_key=True, default=uuid4)
     user_id = db.Column(db.Uuid(as_uuid=True), db.ForeignKey('users.id'), nullable=False)
     contribution_id = db.Column(db.Uuid(as_uuid=True), db.ForeignKey('contributions.id'), nullable=False)
     vote_type = db.Column(db.Enum('upvote', 'downvote', name='vote_types'), nullable=False)

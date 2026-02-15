@@ -14,7 +14,7 @@ class User(UserMixin, db.Model):
 
     __tablename__ = 'users'
 
-    id = db.Column(db.Uuid(as_uuid=True), primary_key=True, default=uuid4())
+    id = db.Column(db.Uuid(as_uuid=True), primary_key=True, default=uuid4)
     email = db.Column(db.String(255), unique=True, nullable=False, index=True)
     username = db.Column(db.String(100), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
@@ -50,7 +50,7 @@ class User(UserMixin, db.Model):
     def to_dict(self):
         """Convert to dictionary"""
         return {
-            'id': self.id,
+            'id': str(self.id),  # Convert UUID to string for JSON serialization
             'email': self.email,
             'username': self.username,
             'role': self.role,

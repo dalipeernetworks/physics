@@ -69,7 +69,7 @@ def login():
     # Generate JWT token
     from flask import current_app
     token_payload = {
-        'user_id': user.id,
+        'user_id': str(user.id),  # Convert UUID to string for JSON serialization
         'role': user.role,
         'language_preference': user.language_preference,
         'exp': datetime.utcnow().timestamp() + current_app.config['JWT_ACCESS_TOKEN_EXPIRES'].total_seconds()

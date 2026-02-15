@@ -49,7 +49,14 @@ def create_app(config_name=None):
 
     @login_manager.user_loader
     def load_user(user_id):
-        return User.query.get(int(user_id))
+        from uuid import UUID
+        try:
+            # Convert string to UUID if needed
+            if isinstance(user_id, str):
+                user_id = UUID(user_id)
+            return User.query.get(user_id)
+        except (ValueError, AttributeError):
+            return None
 
     # Babel locale selector
     def get_locale():

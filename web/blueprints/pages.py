@@ -66,3 +66,19 @@ def moderation_page():
 def about():
     """About page"""
     return render_template('about.html')
+
+
+@pages_bp.route('/login')
+def login_page():
+    """Login/Signup page"""
+    # Get language
+    language = 'en'
+    if current_user.is_authenticated:
+        # Redirect to home if already logged in
+        from flask import redirect, url_for
+        return redirect(url_for('pages.index'))
+
+    from flask import request
+    language = request.args.get('lang', 'en')
+
+    return render_template('auth/login.html', language=language)

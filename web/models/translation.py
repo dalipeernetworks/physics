@@ -11,7 +11,7 @@ class Translation(db.Model):
 
     __tablename__ = 'translations'
 
-    id = db.Column(db.Uuid(as_uuid=True), primary_key=True, default=uuid4())
+    id = db.Column(db.Uuid(as_uuid=True), primary_key=True, default=uuid4)
     content_id = db.Column(db.Uuid(as_uuid=True), db.ForeignKey('content.id', ondelete='CASCADE'), nullable=False)
     language_code = db.Column(db.Enum('en', 'sw', 'kam', name='language_codes'), nullable=False, index=True)
     field_name = db.Column(db.Enum('title', 'description', 'explanation', name='translation_fields'), nullable=False)  # 'title', 'description', 'explanation'
