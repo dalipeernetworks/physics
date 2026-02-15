@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if language == 'kam' %}Ĩngia{% elif language == 'sw' %}Ingia{% else %}Login{% endif %} - Visiki
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8" x-data="authForm()">
+    <div class="max-w-md w-full space-y-8">
+        <div>
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-white">
+                {% if language == 'kam' %}
+                    Ĩngia akaunti yaku
+                {% elif language == 'sw' %}
+                    Ingia kwenye akaunti yako
+                {% else %}
+                    Sign in to your account
+                {% endif %}
+            </h2>
+            <p class="mt-2 text-center text-sm text-gray-400">
+                {% if language == 'kam' %}
+                    Kana ndũna akaunti?
+                {% elif language == 'sw' %}
+                    Au hauna akaunti?
+                {% else %}
+                    Or don't have an account?
+                {% endif %}
+                <button @click="showSignup = true; showLogin = false" class="font-medium text-cyan-400 hover:text-cyan-300">
+                    {% if language == 'kam' %}Andĩka{% elif language == 'sw' %}Jisajili{% else %}Sign up{% endif %}
+                </button>
+            </p>
+        </div>
+
+        <!-- Login Form -->
+        <div class="mt-8 space-y-6">
+            <div x-show="showLogin">
+                <form @submit.prevent="handleLogin" class="space-y-6">
+                    <!-- Error Message -->
+                    <div x-show="error" class="rounded-md bg-red-900 bg-opacity-50 p-4">
+                        <p class="text-sm text-red-200" x-text="error"></p>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="login-email" class="block text-sm font-medium text-gray-300">
+                            {% if language == 'kam' %}Ĩmeeli{% elif language == 'sw' %}Barua pepe{% else %}Email address{% endif %}
+                        </label>
+                        <input
+                            id="login-email"
+                            x-model="loginData.email"
+                            type="email"
+                            required
+                            class="mt-1 block w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                            placeholder="your@email.com"
+                        >
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium text-gray-300">
+                            {% if language == 'kam' %}Ndavĩ{% elif language == 'sw' %}Neno la siri{% else %}Password{% endif %}
+                        </label>
+                        <input
+                            id="login-password"
+                            x-model="loginData.password"
+                            type="password"
+                            required
+                            class="mt-1 block w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                        >
+                    </div>
+
+                    <!-- Submit -->
+                    <button
+                        type="submit"
+                        :disabled="loading"
+                        class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <span x-show="!loading">
+                            {% if language == 'kam' %}Ĩngia{% elif language == 'sw' %}Ingia{% else %}Sign in{% endif %}
+                        </span>
+                        <span x-show="loading" class="flex items-center">
+                            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            {% if language == 'kam' %}Kwĩngĩa...{% elif language == 'sw' %}Inaingia...{% else %}Signing in...{% endif %}
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Signup Form -->
+            <div x-show="showSignup">
+                <h2 class="text-center text-2xl font-bold text-white mb-6">
+                    {% if language == 'kam' %}Andĩka akaunti mũthya{% elif language == 'sw' %}Jisajili akaunti mpya{% else %}Create new account{% endif %}
+                </h2>
+
+                <form @submit.prevent="handleSignup" class="space-y-6">
+                    <!-- Error Message -->
+                    <div x-show="error" class="rounded-md bg-red-900 bg-opacity-50 p-4">
+                        <p class="text-sm text-red-200" x-text="error"></p>
+                    </div>
+
+                    <!-- Username -->
+                    <div>
+                        <label for="signup-username" class="block text-sm font-medium text-gray-300">
+                            {% if language == 'kam' %}Ĩtwa{% elif language == 'sw' %}Jina la mtumiaji{% else %}Username{% endif %}
+                        </label>
+                        <input
+                            id="signup-username"
+                            x-model="signupData.username"
+                            type="text"
+                            required
+                            class="mt-1 block w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                            placeholder="johndoe"
+                        >
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="signup-email" class="block text-sm font-medium text-gray-300">
+                            {% if language == 'kam' %}Ĩmeeli{% elif language == 'sw' %}Barua pepe{% else %}Email address{% endif %}
+                        </label>
+                        <input
+                            id="signup-email"
+                            x-model="signupData.email"
+                            type="email"
+                            required
+                            class="mt-1 block w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                            placeholder="your@email.com"
+                        >
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <label for="signup-password" class="block text-sm font-medium text-gray-300">
+                            {% if language == 'kam' %}Ndavĩ{% elif language == 'sw' %}Neno la siri{% else %}Password{% endif %}
+                        </label>
+                        <input
+                            id="signup-password"
+                            x-model="signupData.password"
+                            type="password"
+                            required
+                            minlength="6"
+                            class="mt-1 block w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                        >
+                        <p class="mt-1 text-xs text-gray-400">
+                            {% if language == 'kam' %}Ndavĩ ĩkavutĩka kũgĩa na ũkubĩte 6{% elif language == 'sw' %}Angalau herufi 6{% else %}At least 6 characters{% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Language Preference -->
+                    <div>
+                        <label for="signup-language" class="block text-sm font-medium text-gray-300">
+                            {% if language == 'kam' %}Mũtũũrĩre wa nĩĩ{% elif language == 'sw' %}Lugha unayopendelea{% else %}Preferred language{% endif %}
+                        </label>
+                        <select
+                            id="signup-language"
+                            x-model="signupData.language_preference"
+                            class="mt-1 block w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                        >
+                            <option value="en">English</option>
+                            <option value="kam">Kikamba</option>
+                            <option value="sw">Swahili</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit -->
+                    <button
+                        type="submit"
+                        :disabled="loading"
+                        class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <span x-show="!loading">
+                            {% if language == 'kam' %}Andĩka{% elif language == 'sw' %}Jisajili{% else %}Sign up{% endif %}
+                        </span>
+                        <span x-show="loading" class="flex items-center">
+                            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            {% if language == 'kam' %}Kwandĩka...{% elif language == 'sw' %}Inasajili...{% else %}Creating account...{% endif %}
+                        </span>
+                    </button>
+
+                    <p class="text-center text-sm text-gray-400">
+                        {% if language == 'kam' %}
+                            Ũna akaunti?
+                        {% elif language == 'sw' %}
+                            Una akaunti tayari?
+                        {% else %}
+                            Already have an account?
+                        {% endif %}
+                        <button @click="showSignup = false; showLogin = true" type="button" class="font-medium text-cyan-400 hover:text-cyan-300">
+                            {% if language == 'kam' %}Ĩngia{% elif language == 'sw' %}Ingia{% else %}Sign in{% endif %}
+                        </button>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function authForm() {
+    return {
+        showLogin: true,
+        showSignup: false,
+        loading: false,
+        error: '',
+        loginData: {
+            email: '',
+            password: ''
+        },
+        signupData: {
+            username: '',
+            email: '',
+            password: '',
+            language_preference: '{{ language or "en" }}'
+        },
+
+        async handleLogin() {
+            this.error = '';
+            this.loading = true;
+
+            try {
+                const response = await fetch('/api/v1/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(this.loginData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Login failed');
+                }
+
+                // Store token
+                if (data.access_token) {
+                    localStorage.setItem('visiki_token', data.access_token);
+                }
+
+                // Redirect to home
+                window.location.href = '/';
+            } catch (err) {
+                this.error = err.message;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async handleSignup() {
+            this.error = '';
+            this.loading = true;
+
+            try {
+                const response = await fetch('/api/v1/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(this.signupData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Signup failed');
+                }
+
+                // Auto-login after successful signup
+                this.loginData.email = this.signupData.email;
+                this.loginData.password = this.signupData.password;
+                await this.handleLogin();
+            } catch (err) {
+                this.error = err.message;
+            } finally {
+                this.loading = false;
+            }
+        }
+    };
+}
+</script>
+{% endblock %}

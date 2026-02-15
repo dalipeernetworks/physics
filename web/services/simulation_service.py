@@ -4,6 +4,7 @@ Simulation Service
 Wraps physics engines (WavePropagator, relativity functions) for web API
 """
 import sys
+import json
 import numpy as np
 from pathlib import Path
 
@@ -309,3 +310,38 @@ class SimulationService:
         }
 
         return metadata.get(slug, {})
+
+    def load_presets(self):
+        """
+        Load preset configurations from JSON file
+
+        Returns:
+            Dictionary of presets by simulation slug
+        """
+        preset_path = Path(__file__).parent.parent / 'static/data/presets.json'
+        try:
+            with open(preset_path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except FileNotFoundError:
+            return {}
+        except json.JSONDecodeError as e:
+            print(f"Error parsing presets.json: {e}")
+            return {}
+
+    def get_preset(self, slug, preset_id):
+        """
+        Get specific preset configuration by ID
+
+        Args:
+            slug: Simulation slug
+            preset_id: Preset identifier
+
+        Returns:
+            Preset dictionary or None if not found
+        """
+        presets = self.load_presets()
+        simulation_presets = presets.get(slug, {}).get('presets', [])
+        for preset in simulation_presets:
+            if preset['id'] == preset_id:
+                return preset
+        return None

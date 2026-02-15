@@ -1,0 +1,86 @@
+{
+  "double-slit-quantum-interference": {
+    "presets": [
+      {
+        "id": "classic",
+        "name": {
+          "en": "Classic Interference",
+          "kam": "Mwako wa Kawaida",
+          "sw": "Mwingiliano wa Kawaida"
+        },
+        "description": {
+          "en": "Standard double-slit setup with visible interference fringes. Best for learning the basics of quantum interference.",
+          "kam": "Kĩambĩĩria kĩa kawaida na miĩko ĩtoonekana. Nĩkĩega kũruta mĩthemba ya mwako wa quantum.",
+          "sw": "Mpangilio wa kawaida wa mianya miwili yenye mistari ya mwingiliano inayoonekana. Bora kwa kujifunza misingi ya mwingiliano wa quantum."
+        },
+        "params": {
+          "wavelength": 0.5,
+          "slit_separation": 0.4,
+          "num_frames": 60,
+          "resolution": 250
+        },
+        "tags": ["beginner", "recommended"]
+      },
+      {
+        "id": "high-energy",
+        "name": {
+          "en": "High Energy Photon",
+          "kam": "Matui ma Nĩĩma Nene",
+          "sw": "Fotoni ya Nishati Kubwa"
+        },
+        "description": {
+          "en": "Short wavelength (high energy) photons create tighter interference patterns with more fringes.",
+          "kam": "Ũtali mũnini wa mawingu (nĩĩma nene) ũkĩa miĩko mĩnyiitĩkĩte na miĩko mĩingĩ.",
+          "sw": "Urefu mfupi wa wimbi (nishati kubwa) huunda mifumo ya mwingiliano iliyofungwa zaidi yenye mistari mingi."
+        },
+        "params": {
+          "wavelength": 0.2,
+          "slit_separation": 0.3,
+          "num_frames": 60,
+          "resolution": 250
+        },
+        "tags": ["advanced"]
+      },
+      {
+        "id": "wide-separation",
+        "name": {
+          "en": "Wide Slit Separation",
+          "kam": "Mbaa Nene ya Ndoto",
+          "sw": "Umbali Mpana wa Mianya"
+        },
+        "description": {
+          "en": "Large separation between slits produces many closely-spaced interference fringes. Demonstrates how slit spacing affects the pattern.",
+          "kam": "Mbaa nene ĩtĩ gati ka ndoto ĩkĩa miĩko mĩingĩ ĩkuhĩte. Ĩonania ũrĩa mbaa ĩtumaga mũtindo.",
+          "sw": "Umbali mkubwa kati ya mianya unazalisha mistari mingi ya mwingiliano iliyokaribia. Inaonyesha jinsi nafasi ya mianya inavyoathiri muundo."
+        },
+        "params": {
+          "wavelength": 0.5,
+          "slit_separation": 0.9,
+          "num_frames": 60,
+          "resolution": 250
+        },
+        "tags": ["intermediate"]
+      },
+      {
+        "id": "high-resolution",
+        "name": {
+          "en": "Ultra High Quality",
+          "kam": "Ũkuu Mũingĩ Mũno",
+          "sw": "Ubora wa Juu Sana"
+        },
+        "description": {
+          "en": "Maximum resolution (500×500) and extended animation (120 frames) for the clearest, most detailed visualization. Takes 20-30 seconds to compute.",
+          "kam": "Ũkuu mũingĩ mũno (500×500) na mũthiĩki mũraihu (fremu 120) wa kĩonania kĩa ũkuũ. Ĩkĩendaga sekunde 20-30 gũthimia.",
+          "sw": "Azimio la juu kabisa (500×500) na uhuishaji uliopanuliwa (fremu 120) kwa uonaji ulio wazi na wa kina zaidi. Inachukua sekunde 20-30 kuhesabu."
+        },
+        "params": {
+          "wavelength": 0.5,
+          "slit_separation": 0.4,
+          "num_frames": 120,
+          "resolution": 500
+        },
+        "tags": ["advanced", "slow"]
+      }
+    ]
+  }
+}

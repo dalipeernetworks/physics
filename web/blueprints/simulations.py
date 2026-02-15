@@ -9,12 +9,13 @@ import uuid
 
 from models import db, Content
 from services.simulation_service import SimulationService
+from services.cache_service import CacheService
 
 simulations_bp = Blueprint('simulations', __name__)
 simulation_service = SimulationService()
 
-# In-memory cache for demo (replace with Redis in production)
-_simulation_cache = {}
+# Enhanced cache service with LRU eviction
+cache_service = CacheService(max_size=100)
 
 
 @simulations_bp.route('/list', methods=['GET'])
@@ -106,8 +107,8 @@ def compute_simulation(slug):
     cache_key = hashlib.sha256(f"{slug}:{params_str}".encode()).hexdigest()
 
     # Check cache
-    if cache_key in _simulation_cache:
-        cached_result = _simulation_cache[cache_key]
+    cached_result = cache_service.get(cache_key)
+    if cached_result:
         return jsonify({
             'job_id': cached_result['job_id'],
             'status': 'complete',
@@ -137,10 +138,10 @@ def compute_simulation(slug):
         job_id = str(uuid.uuid4())
 
         # Cache result
-        _simulation_cache[cache_key] = {
+        cache_service.set(cache_key, {
             'job_id': job_id,
             'frames': frames
-        }
+        })
 
         logging.info(f"Simulation complete: {len(frames)} frames generated")
 
@@ -168,7 +169,8 @@ def compute_simulation(slug):
 def get_simulation_frames(slug, job_id):
     """Get computed simulation frames by job ID"""
     # Search cache for job_id
-    for cache_key, cached_data in _simulation_cache.items():
+    for cache_key, cache_entry in cache_service._cache.items():
+        cached_data = cache_entry['data']
         if cached_data['job_id'] == job_id:
             return jsonify({
                 'job_id': job_id,
@@ -191,4 +193,36 @@ def get_simulation_params(slug):
     return jsonify({
         'slug': slug,
         'parameters': metadata.get('parameters', {})
+    }), 200
+
+
+@simulations_bp.route('/<slug>/presets', methods=['GET'])
+def get_presets(slug):
+    """Get available presets for simulation"""
+    # Get language preference
+    language = request.args.get('lang', 'en')
+    if current_user.is_authenticated:
+        language = current_user.language_preference
+
+    # Load presets
+    presets = simulation_service.load_presets()
+    simulation_config = presets.get(slug, {})
+
+    if not simulation_config:
+        return jsonify({'slug': slug, 'presets': []}), 200
+
+    # Localize preset names and descriptions
+    localized_presets = []
+    for preset in simulation_config.get('presets', []):
+        localized_presets.append({
+            'id': preset['id'],
+            'name': preset['name'].get(language, preset['name'].get('en', '')),
+            'description': preset['description'].get(language, preset['description'].get('en', '')),
+            'params': preset['params'],
+            'tags': preset.get('tags', [])
+        })
+
+    return jsonify({
+        'slug': slug,
+        'presets': localized_presets
     }), 200

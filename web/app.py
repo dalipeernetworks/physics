@@ -90,6 +90,15 @@ def create_app(config_name=None):
     from blueprints.pages import pages_bp
     app.register_blueprint(pages_bp)
 
+    # Warm cache with presets on startup
+    with app.app_context():
+        try:
+            from blueprints.simulations import cache_service, simulation_service
+            warmed_count = cache_service.warm_presets(simulation_service)
+            app.logger.info(f"Cache warmed with {warmed_count} preset configurations")
+        except Exception as e:
+            app.logger.warning(f"Cache warming failed: {e}")
+
     # Error handlers
     @app.errorhandler(404)
     def not_found(error):
